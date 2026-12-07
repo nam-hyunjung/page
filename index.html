@@ -162,7 +162,7 @@
     .menu-feature { font-size: 15px; font-weight: 600; color: var(--color-main); margin-bottom: 8px; }
     .menu-benefit { font-size: 14px; color: var(--color-text-sub); line-height: 1.6; }
 
-    /* 점심특선 1인 메뉴 (대표 메뉴와 동일한 대형 카드) */
+    /* 점심특선 1인 메뉴 */
     .lunch-block {
       margin-top: 64px; padding: 40px; background-color: var(--color-surface);
       border: 2px solid var(--color-point); border-radius: 20px;
@@ -267,6 +267,48 @@
     .form-feedback.error { background-color: #FFF4F2; border: 1px solid #F0B6AC; color: #8F2514; }
     .form-feedback.notice { background-color: #FFF9DB; border: 1px solid #EBD055; color: #5C4200; }
 
+    /* AI Chatbot Floating Button & Modal */
+    .ai-float-btn {
+      position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+      background-color: var(--color-point); color: var(--color-main);
+      padding: 14px 22px; border-radius: 999px; font-weight: 800; font-size: 15px;
+      box-shadow: 0 8px 24px rgba(30, 27, 24, 0.22); border: 2px solid var(--color-main);
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+      transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .ai-float-btn:hover {
+      background-color: var(--color-point-hover); transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(30, 27, 24, 0.3);
+    }
+
+    .ai-modal-overlay {
+      position: fixed; inset: 0; background: rgba(30, 27, 24, 0.65); backdrop-filter: blur(4px);
+      z-index: 10000; display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .ai-modal-overlay.open { opacity: 1; visibility: visible; }
+
+    .ai-modal-box {
+      width: 90%; max-width: 480px; height: 80vh; max-height: 640px;
+      background-color: var(--color-surface); border-radius: 20px; overflow: hidden;
+      display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      transform: translateY(20px); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ai-modal-overlay.open .ai-modal-box { transform: translateY(0); }
+
+    .ai-modal-header {
+      padding: 16px 20px; background-color: var(--color-main); color: var(--color-surface);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 16px;
+    }
+    .ai-close-btn {
+      background: none; border: none; color: var(--color-surface); font-size: 20px;
+      cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: background-color 0.2s;
+    }
+    .ai-close-btn:hover { background-color: rgba(255, 255, 255, 0.15); }
+
+    .ai-modal-body { flex: 1; width: 100%; height: 100%; background-color: #FAF8F5; }
+    .ai-modal-body iframe { width: 100%; height: 100%; border: none; }
+
     /* Footer */
     footer { background-color: #141210; color: rgba(255, 255, 255, 0.62); padding: 34px 0; font-size: 14px; }
     .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
@@ -306,6 +348,8 @@
       .lunch-block { padding: 24px 18px; }
       .lunch-heading { font-size: 22px; }
       .bento-card, .info-card, .form-card { padding: 24px; }
+      .ai-float-btn { bottom: 20px; right: 20px; padding: 12px 18px; font-size: 14px; }
+      .ai-modal-box { width: 95%; height: 85vh; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -405,7 +449,7 @@
         </article>
       </div>
 
-      <!-- 점심특선 1인 메뉴 2종 (대표 메뉴와 동일한 대형 1:1 카드) -->
+      <!-- 점심특선 1인 메뉴 2종 -->
       <div class="lunch-block reveal" id="lunch" style="--reveal-delay: 120ms;">
         <div class="lunch-header">
           <div>
@@ -497,7 +541,7 @@
           <div>
             <h3>주차 걱정 없는 편리함</h3>
             <p>차량을 이용해 방문하는 고객을 위해 주차 부담을 덜어주는 편리한 주차 환경을 제공합니다.</p>
-            <span class="check-tag">주차 위치 및 지원 기준: [확인 필요]</span>
+            <span class="check-tag">위치: 세종시 조치원읍 고려대학교 정문 앞 (매장 주차 가능)</span>
           </div>
         </div>
 
@@ -510,7 +554,7 @@
           <div>
             <h3>점심과 저녁 모두 적합한 공간</h3>
             <p>낮에는 든든한 한 끼 식사 공간으로, 저녁에는 동료·지인들과 함께하는 회식 장소로 이용하기 좋습니다.</p>
-            <span class="check-tag">영업시간 및 휴무: [확인 필요]</span>
+            <span class="check-tag">정기휴일: 일요일</span>
           </div>
         </div>
       </div>
@@ -553,23 +597,23 @@
 
         <div class="faq-item reveal" style="--reveal-delay: 140ms;">
           <button class="faq-question" type="button" aria-expanded="false">
-            <span><span class="q-prefix">Q</span>주차는 어떻게 이용하나요?</span>
+            <span><span class="q-prefix">Q</span>위치와 주차는 어떻게 되나요?</span>
             <svg class="faq-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
           <div class="faq-answer">
             <div class="faq-answer-inner">
-              차량 방문 시 편리하게 주차하실 수 있습니다. (주차장 위치 및 무료 주차 지원 기준: [확인 필요])
+              세종시 조치원읍 고려대학교 정문 바로 앞에 위치하고 있으며, 편리하게 이용하실 수 있는 매장 주차 공간이 마련되어 있습니다.
             </div>
           </div>
         </div>
 
         <div class="faq-item reveal" style="--reveal-delay: 210ms;">
           <button class="faq-question" type="button" aria-expanded="false">
-            <span><span class="q-prefix">Q</span>포장이나 배달 주문도 가능한가요?</span>
+            <span><span class="q-prefix">Q</span>정기휴일이 언제인가요?</span>
             <svg class="faq-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
           <div class="faq-answer">
-            <div class="faq-answer-inner">[확인 필요: 포장 및 배달 운영 여부 기재]</div>
+            <div class="faq-answer-inner">꼬꼬닭의 정기휴일은 매주 일요일입니다. 방문 시 참고 부탁드립니다.</div>
           </div>
         </div>
       </div>
@@ -587,15 +631,15 @@
 
       <div class="contact-grid">
         <div class="info-card reveal" style="--reveal-delay: 0ms;">
-          <span class="demo-pill" id="storeDemoPill">DEMO · 미확인 연락처/외부 링크</span>
+          <span class="demo-pill" id="storeDemoPill">INFO · 매장 위치 및 안내</span>
           <h3>매장 기본 정보</h3>
           <ul class="info-list">
             <li><span class="info-key">상호</span><span>꼬꼬닭</span></li>
+            <li><span class="info-key">위치</span><span>세종시 조치원읍 고려대학교 정문 앞</span></li>
+            <li><span class="info-key">주차</span><span>매장 주차 가능</span></li>
+            <li><span class="info-key">정기휴일</span><span>일요일</span></li>
             <li><span class="info-key">전화번호</span><span id="storeTelText">[데모] 미입력 (tel:[ ] 확인 필요)</span></li>
-            <li><span class="info-key">주소</span><span>[데모] 매장 상세 주소 [확인 필요]</span></li>
             <li><span class="info-key">점심특선</span><span>평일·주말 11:00 ~ 14:00 (1일 각 20그릇 한정)</span></li>
-            <li><span class="info-key">영업시간</span><span>[확인 필요] (브레이크 타임·정기휴무 [확인 필요])</span></li>
-            <li><span class="info-key">주차 안내</span><span>주차 편리 · 상세 위치 [확인 필요]</span></li>
           </ul>
           <div class="cta-group">
             <a href="#contact" class="btn btn-primary cta-emphasis" id="reservationBtn">외부 예약 바로가기</a>
@@ -687,10 +731,32 @@
     </div>
   </section>
 
+  <!-- AI Chatbot Floating Button & Modal -->
+  <button type="button" class="ai-float-btn" id="aiFloatBtn" aria-label="AI 상담하기">
+    💬 AI 상담하기
+  </button>
+
+  <div class="ai-modal-overlay" id="aiModalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="ai-modal-box">
+      <div class="ai-modal-header">
+        <span>꼬꼬닭 AI 챗봇 상담</span>
+        <button type="button" class="ai-close-btn" id="aiCloseBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="ai-modal-body">
+        <iframe
+          id="aiIframe"
+          src=""
+          data-src="https://script.google.com/macros/s/AKfycbwhX4fob-C-aJ3aI73ScInKlJXbYUwDhDBu5qonoRBWLSPxr5i0F_ajvPNQhPL-BTPJ/exec"
+          title="AI 상담 챗봇"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer>
     <div class="container footer-inner">
-      <div><strong>꼬꼬닭</strong> &nbsp;|&nbsp; 식음료 · 닭 요리 전문점</div>
+      <div><strong>꼬꼬닭</strong> &nbsp;|&nbsp; 세종시 조치원읍 고려대학교 정문 앞 · 일요일 휴무</div>
       <div>© 꼬꼬닭. All rights reserved.</div>
     </div>
   </footer>
@@ -766,7 +832,39 @@
     }
     initContactLinks();
 
-    // 2. 헤더 스크롤 효과 & 모바일 메뉴
+    // 2. AI Chatbot Modal Logic
+    const aiFloatBtn = document.getElementById('aiFloatBtn');
+    const aiModalOverlay = document.getElementById('aiModalOverlay');
+    const aiCloseBtn = document.getElementById('aiCloseBtn');
+    const aiIframe = document.getElementById('aiIframe');
+
+    aiFloatBtn.addEventListener('click', () => {
+      // 최초 오픈 시에만 iframe src를 로드하여 불필요한 트래픽 방지
+      if (!aiIframe.getAttribute('src')) {
+        aiIframe.src = aiIframe.getAttribute('data-src');
+      }
+      aiModalOverlay.classList.add('open');
+      aiModalOverlay.setAttribute('aria-hidden', 'false');
+    });
+
+    function closeAiModal() {
+      aiModalOverlay.classList.remove('open');
+      aiModalOverlay.setAttribute('aria-hidden', 'true');
+    }
+
+    aiCloseBtn.addEventListener('click', closeAiModal);
+    aiModalOverlay.addEventListener('click', (e) => {
+      if (e.target === aiModalOverlay) {
+        closeAiModal();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && aiModalOverlay.classList.contains('open')) {
+        closeAiModal();
+      }
+    });
+
+    // 3. 헤더 스크롤 효과 & 모바일 메뉴
     const header = document.getElementById('header');
     window.addEventListener('scroll', () => {
       header.classList.toggle('scrolled', window.scrollY > 20);
@@ -779,7 +877,7 @@
       link.addEventListener('click', () => navMenu.classList.remove('open'));
     });
 
-    // 3. FAQ 아코디언
+    // 4. FAQ 아코디언
     const faqItems = document.querySelectorAll('.faq-item');
     faqItems.forEach((item) => {
       const btn = item.querySelector('.faq-question');
@@ -799,7 +897,7 @@
       });
     });
 
-    // 4. 꼬꼬닭 예약하기 폼 (구글 시트 실시간 연동)
+    // 5. 꼬꼬닭 예약하기 폼 (구글 시트 실시간 연동)
     const contactForm = document.getElementById('contactForm');
     const dateInput = document.getElementById('date');
     const formFeedback = document.getElementById('formFeedback');
@@ -838,7 +936,7 @@
       }
     });
 
-    // 5. IntersectionObserver 기반 Scroll Reveal
+    // 6. IntersectionObserver 기반 Scroll Reveal
     const reveals = document.querySelectorAll('.reveal');
     if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
       reveals.forEach((el) => el.classList.add('visible'));
@@ -854,7 +952,7 @@
       reveals.forEach((el) => revealObserver.observe(el));
     }
 
-    // 6. 짧은 CTA 강조
+    // 7. 짧은 CTA 강조
     const ctaButtons = document.querySelectorAll('.cta-emphasis');
     if (!reducedMotionQuery.matches && 'IntersectionObserver' in window) {
       const ctaObserver = new IntersectionObserver((entries, observer) => {
@@ -868,7 +966,7 @@
       ctaButtons.forEach((btn) => ctaObserver.observe(btn));
     }
 
-    // 7. 선택형 Hero Parallax (모바일 및 prefers-reduced-motion 비활성화)
+    // 8. 선택형 Hero Parallax (모바일 및 prefers-reduced-motion 비활성화)
     const heroSection = document.getElementById('top');
     const heroBg = document.getElementById('heroBg');
     let parallaxTicking = false;
